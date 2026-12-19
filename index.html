@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en" manifest="cache.manifest">
+<head>
+  <meta charset="UTF-8">
+  <title>PS4 All-Firmware Host</title>
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --bg-card: #11192c;
+      --bg-card-hover: #1a2744;
+      --ps-blue: #0070d1;
+      --ps-glow: #3898ff;
+      --text-main: #f0f4f8;
+      --text-muted: #8b9bb4;
+      --accent-green: #00e676;
+      --accent-red: #ff5252;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: radial-gradient(circle at top right, #0e1e3d 0%, var(--bg-dark) 65%);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Top Header Bar */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px 48px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(7, 11, 20, 0.75);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      background: var(--ps-blue);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: 0 0 18px rgba(0, 112, 209, 0.6);
+    }
+
+    .brand h1 {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .sys-badges {
+      display: flex;
+      gap: 12px;
+    }
+
+    .badge {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .badge span {
+      color: var(--ps-glow);
+      font-weight: 700;
+    }
+
+    /* Navigation Tabs */
+    nav {
+      display: flex;
+      gap: 16px;
+      padding: 20px 48px 0;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 18px;
+      font-weight: 600;
+      padding: 12px 24px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover, .tab-btn:focus {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.06);
+      outline: none;
+    }
+
+    .tab-btn.active {
+      background: var(--ps-blue);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(0, 112, 209, 0.45);
+    }
+
+    /* Main Grid */
+    main {
+      flex: 1;
+      padding: 32px 48px;
+    }
+
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    .section-title {
+      font-size: 15px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 2px solid rgba(255, 255, 255, 0.06);
+      border-radius: 14px;
+      padding: 22px;
+      text-align: left;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 125px;
+    }
+
+    /* High-visibility focus ring for DualShock 4 cursor / D-pad */
+    .card:hover, .card:focus {
+      background: var(--bg-card-hover);
+      border-color: var(--ps-glow);
+      transform: translateY(-3px);
+      outline: none;
+      box-shadow: 0 8px 24px rgba(0, 112, 209, 0.25);
+    }
+
+    .card-title {
+      font-size: 19px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .card-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .card-tag {
+      display: inline-block;
+      margin-top: 14px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ps-glow);
+      text-transform: uppercase;
+    }
+
+    /* Status & Cache Footer Bar */
+    footer {
+      padding: 18px 48px;
+      background: rgba(7, 11, 20, 0.9);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 15px;
+    }
+
+    #status-text {
+      color: var(--accent-green);
+      font-weight: 600;
+    }
+
+    .cache-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .progress-bar {
+      width: 160px;
+      height: 8px;
+      background: #1a243b;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    #progress-fill {
+      width: 0%;
+      height: 100%;
+      background: var(--ps-glow);
+      transition: width 0.2s ease;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-logo">PS4</div>
+      <h1>Universal Exploit & Payload Host</h1>
+    </div>
+    <div class="sys-badges">
+      <div class="badge">Firmware: <span id="fw-display">Detecting...</span></div>
+      <div class="badge">BinLoader: <span>127.0.0.1:9090</span></div>
+    </div>
+  </header>
+
+  <nav>
+    <button class="tab-btn active" onclick="switchTab('exploits', this)">1. Jailbreak / Exploits</button>
+    <button class="tab-btn" onclick="switchTab('linux', this)">2. Linux Loaders</button>
+    <button class="tab-btn" onclick="switchTab('tools', this)">3. System & Tools</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: EXPLOITS -->
+    <div id="tab-exploits" class="section active">
+      <div class="section-title">Select Your Firmware Exploit Chain</div>
+      <div class="grid">
+        <button class="card" onclick="launchExploit('exploits/505/index.html')">
+          <div>
+            <div class="card-title">Firmware 5.05</div>
+            <div class="card-desc">Classic WebKit + Kernel exploit with GoldHEN.</div>
+          </div>
+          <span class="card-tag">WebKit Exploit</span>
+        </button>
+
+        <button class="card" onclick="launchExploit('exploits/672/index.html')">
+          <div>
+            <div class="card-title">Firmware 6.72</div>
+            <div class="card-desc">Leeful / Sleirsgoevy WebKit + Kernel chain.</div>
+          </div>
+          <span class="card-tag">WebKit Exploit</span>
+        </button>
+
+        <button class="card" onclick="launchExploit('exploits/700-960/index.html')">
+          <div>
+            <div class="card-title">Firmware 7.00 – 9.60</div>
+            <div class="card-desc">PSFree + Lapse all-in-one (No USB drive required).</div>
+          </div>
+          <span class="card-tag">PSFree + Lapse</span>
+        </button>
+
+        <button class="card" onclick="launchExploit('exploits/1200-1300/index.html')">
+          <div>
+            <div class="card-title">Firmware 12.00 – 13.00+</div>
+            <div class="card-desc">Newer WebKit / Vue entrypoint or jump straight to Payloads once GoldHEN is active.</div>
+          </div>
+          <span class="card-tag">Modern FW</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- TAB 2: LINUX LOADERS -->
+    <div id="tab-linux" class="section">
+      <div class="section-title">Universal PS4 Linux Loader (5.05 – 12.52+) • Enable GoldHEN BinLoader First</div>
+      <div class="grid">
+        <button class="card" onclick="sendPayload('payloads/linux-1024mb.elf')">
+          <div>
+            <div class="card-title">Linux Loader (1GB VRAM)</div>
+            <div class="card-desc">Best for initial installation and first boot. Auto-detects Southbridge.</div>
+          </div>
+          <span class="card-tag">7GB System RAM / 1GB VRAM</span>
+        </button>
+
+        <button class="card" onclick="sendPayload('payloads/linux-2048mb.elf')">
+          <div>
+            <div class="card-title">Linux Loader (2GB VRAM)</div>
+            <div class="card-desc">Balanced profile for Steam, Cemu, Dolphin, and PCSX2.</div>
+          </div>
+          <span class="card-tag">6GB System RAM / 2GB VRAM</span>
+        </button>
+
+        <button class="card" onclick="sendPayload('payloads/linux-3072mb.elf')">
+          <div>
+            <div class="card-title">Linux Loader (3GB VRAM)</div>
+            <div class="card-desc">Maximum graphics memory for heavier 3D titles and high-res textures.</div>
+          </div>
+          <span class="card-tag">5GB System RAM / 3GB VRAM</span>
+        </button>
+
+        <button class="card" onclick="sendPayload('payloads/southbridge.elf')">
+          <div>
+            <div class="card-title">Detect Southbridge</div>
+            <div class="card-desc">Displays whether your board is Aeolia, Belize, or Baikal.</div>
+          </div>
+          <span class="card-tag">Hardware Info</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- TAB 3: TOOLS -->
+    <div id="tab-tools" class="section">
+      <div class="section-title">Utilities & Backup Payloads (Port 9090)</div>
+      <div class="grid">
+        <button class="card" onclick="sendPayload('payloads/ftp.bin')">
+          <div>
+            <div class="card-title">FTP Server</div>
+            <div class="card-desc">Full read/write access to internal HDD (/user/system/boot/).</div>
+          </div>
+          <span class="card-tag">Port 21 / 2121</span>
+        </button>
+
+        <button class="card" onclick="sendPayload('payloads/app2usb.bin')">
+          <div>
+            <div class="card-title">App2USB</div>
+            <div class="card-desc">Move installed PS4 games to an exFAT external USB drive.</div>
+          </div>
+          <span class="card-tag">Storage</span>
+        </button>
+
+        <button class="card" onclick="sendPayload('payloads/db-backup.bin')">
+          <div>
+            <div class="card-title">DB Backup</div>
